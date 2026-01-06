@@ -11,13 +11,15 @@ class StudentHomeScreen extends StatefulWidget {
 
 class _StudentHomeScreenState extends State<StudentHomeScreen> {
   // Hardcoded for demo - In production, get from login/auth
-  final int studentId = 2; // Assume student with ID 2
-  final int sessionId = 3; // Demo session
+  final int studentId = 4; // Assume student with ID 2
+  final int sessionId = 4; // Demo session
 
   Map<String, dynamic>? sessionData;
   bool isLoading = true;
   String? errorMessage;
   int retryCount = 0;
+  bool attendanceMarked = false;
+  String? attendanceMarkedMessage;
 
   @override
   void initState() {
@@ -101,8 +103,21 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
           studentId: studentId,
           onAttendanceMarked: () {
             print('\n✅ [HomeScreen] Attendance marked callback received');
+            setState(() {
+              attendanceMarked = true;
+              attendanceMarkedMessage = 'Attendance Marked Successfully!';
+            });
             print('🔄 [HomeScreen] Refreshing session data...');
             fetchSessionDetails();
+
+            // Reset the success message after 3 seconds
+            Future.delayed(const Duration(seconds: 3), () {
+              if (mounted) {
+                setState(() {
+                  attendanceMarked = false;
+                });
+              }
+            });
           },
         ),
       ),
@@ -294,15 +309,24 @@ class _StudentHomeScreenState extends State<StudentHomeScreen> {
 
           // Mark Attendance Button
           ElevatedButton.icon(
-            onPressed: isLive ? openQRScanner : null,
-            icon: const Icon(Icons.qr_code_scanner, size: 32),
-            label: const Text(
-              'Mark Attendance',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            onPressed: isLive && !attendanceMarked ? openQRScanner : null,
+            icon: Icon(
+              attendanceMarked ? Icons.check_circle : Icons.qr_code_scanner,
+              size: 32,
+            ),
+            label: Text(
+              attendanceMarked
+                  ? 'Attendance Marked Successfully'
+                  : 'Mark Attendance',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 18),
-              backgroundColor: isLive ? Colors.blue : Colors.grey,
+              backgroundColor: attendanceMarked
+                  ? Colors.green
+                  : isLive
+                  ? Colors.blue
+                  : Colors.grey,
               foregroundColor: Colors.white,
               disabledBackgroundColor: Colors.grey[300],
               disabledForegroundColor: Colors.grey[600],

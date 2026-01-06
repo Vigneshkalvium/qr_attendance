@@ -23,6 +23,16 @@ CREATE TABLE IF NOT EXISTS attendance (
   marked_at TIMESTAMP DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS device_tokens (
+  id SERIAL PRIMARY KEY,
+  student_id INTEGER REFERENCES users(id),
+  device_token TEXT NOT NULL,
+  device_name TEXT,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW(),
+  UNIQUE(student_id, device_token)
+);
+
 -- Seed data
 -- Insert trainer
 INSERT INTO users (name, role, batch_id)

@@ -7,8 +7,8 @@ class ApiService {
   // For iOS simulator: http://localhost:3000/api
   // For physical device: http://<YOUR_LOCAL_IP>:3000/api (find IP with: ifconfig | grep "inet ")
 
-  // Using Mac's actual IP address - works for both emulator and physical device
-  static const String baseUrl = 'http://172.16.6.33:3000/api';
+  // Physical device uses your machine IP
+  static const String baseUrl = 'http://172.16.2.93:3000/api';
 
   // Alternative URLs to try if primary fails
   static const List<String> fallbackUrls = [
@@ -115,6 +115,40 @@ class ApiService {
     } catch (e) {
       print('❌ [API] Network error: $e');
       return {'success': false, 'message': 'Network error: $e'};
+    }
+  }
+
+  /// Register device token for push notifications
+  static Future<bool> registerDeviceToken(String deviceToken) async {
+    final url = '$baseUrl/notifications/register-token';
+    final payload = {
+      'deviceToken': deviceToken,
+      'deviceName': 'Flutter Student App',
+      'studentId': 2, // TODO: Replace with actual logged-in student ID
+    };
+
+    print('\n📤 [API] POST $url');
+    print('📦 [API] Registering device token for push notifications');
+
+    try {
+      final response = await http.post(
+        Uri.parse(url),
+        headers: {'Content-Type': 'application/json'},
+        body: json.encode(payload),
+      );
+
+      print('📥 [API] Response Status: ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        print('✅ [API] Device token registered successfully');
+        return true;
+      } else {
+        print('❌ [API] Failed to register token: ${response.statusCode}');
+        return false;
+      }
+    } catch (e) {
+      print('❌ [API] Network error: $e');
+      return false;
     }
   }
 }
