@@ -14,3 +14,6 @@ Thumbs.db
 
 # Logs
 *.log
+backend/firebase-service-account.json
+backend/.env
+mobile_app/build 2/
